@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voxpilot-agent"
+version = "1.0.0"
+description = "VoxPilot — real-time AI voice agent (Deepgram STT → Gemini 2.5 Flash → Murf Falcon TTS)"
+requires-python = ">=3.10"
+
+dependencies = [
+    "livekit-agents[assemblyai,deepgram,google,silero,turn-detector]~=1.2",
+    "livekit-murf>=0.1.0",
+    "livekit-plugins-noise-cancellation~=0.2",
+    "python-dotenv",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "B", "A", "C4", "UP", "SIM", "RUF"]
+ignore = ["E501", "S307"]  # line-too-long (formatter handles), eval (guarded in calculate tool)
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
