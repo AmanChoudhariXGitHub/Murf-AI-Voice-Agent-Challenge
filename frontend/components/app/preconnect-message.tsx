@@ -15,7 +15,7 @@ const VIEW_MOTION_PROPS = {
   initial: 'hidden',
   animate: 'visible',
   exit: 'hidden',
-  transition: { duration: 0.35, ease: 'easeOut' },
+  transition: { duration: 0.35, ease: 'easeOut' as const },
 };
 
 interface PreConnectMessageProps {
