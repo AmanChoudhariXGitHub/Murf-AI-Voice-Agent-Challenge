@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
-# VoxPilot backend — Deepgram STT → Gemini 2.5 Flash → Murf Falcon TTS
+# VoxPilot backend — Deepgram STT → Groq GPT-OSS 120B → Murf Falcon TTS
 
 ARG PYTHON_VERSION=3.12
 FROM ghcr.io/astral-sh/uv:python${PYTHON_VERSION}-bookworm-slim AS base
 
 # ── Labels ────────────────────────────────────────────────────────────────────
 LABEL org.opencontainers.image.title="VoxPilot Agent"
-LABEL org.opencontainers.image.description="Real-time AI voice agent: Deepgram STT → Gemini 2.5 Flash → Murf Falcon TTS"
+LABEL org.opencontainers.image.description="Real-time AI voice agent: Deepgram STT → Groq GPT-OSS 120B → Murf Falcon TTS"
 LABEL org.opencontainers.image.source="https://github.com/amanchoudhari09/VoxPilot"
 
 # ── System ────────────────────────────────────────────────────────────────────

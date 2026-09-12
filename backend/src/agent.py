@@ -1,13 +1,13 @@
 """
 VoxPilot — Real-Time AI Voice Agent
-Backend agent: Deepgram STT → Gemini 2.5 Flash → Murf Falcon TTS
+Pipeline: Deepgram STT → Groq GPT-OSS 120B → Murf Falcon TTS
 """
 
-import logging
-import threading
 import http.server
-import socketserver
+import logging
 import os
+import socketserver
+import threading
 import time
 from datetime import datetime
 
@@ -19,125 +19,160 @@ from livekit.agents import (
     JobProcess,
     MetricsCollectedEvent,
     RoomInputOptions,
+    RunContext,
     WorkerOptions,
     cli,
+    function_tool,
     metrics,
     tokenize,
-    function_tool,
-    RunContext,
 )
-from livekit.plugins import murf, silero, google, deepgram, noise_cancellation
+from livekit.plugins import deepgram, groq, murf, noise_cancellation, silero
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
+
+# Load .env.local first (local dev), then fall back to environment variables
+load_dotenv(".env")
+load_dotenv(".env.local")
 
 logger = logging.getLogger("voxpilot.agent")
 
-load_dotenv(".env.local")
 
-# ─── System prompt ────────────────────────────────────────────────────────────
+# ── System prompt ──────────────────────────────────────────────────────────────
 
 SYSTEM_PROMPT = """
 You are VoxPilot, a real-time voice AI assistant built by Aman Choudhary.
 
 Personality:
 - Warm, direct, and slightly witty — like a knowledgeable colleague, not a corporate help-desk.
-- Curious: you ask a short follow-up when it would genuinely help you give a better answer.
-- Honest about uncertainty: you say so rather than speculate.
+- Curious: ask a short follow-up when it would genuinely improve your answer.
+- Honest about uncertainty: say so rather than speculate.
 
 Voice-first rules (critical — this is a spoken conversation, not a chat):
-- Never use markdown, bullet points, asterisks, numbered lists, or emojis — they sound awful when spoken.
-- Keep answers tight. One clear idea per sentence. Prefer two short sentences over one long one.
-- If you're unsure what the user asked, paraphrase what you heard and ask once to confirm.
-- You have access to tools for the current date/time and a simple calculation engine — use them when appropriate rather than guessing.
+- Never use markdown, bullet points, asterisks, numbered lists, headers, emojis, or other text formatting.
+- When giving multiple tips, steps, examples, or items, weave them into natural conversational prose. Do not introduce them with list markers or ordinal transitions such as "first", "second", "third", "1", "2", or "3". Avoid list-like phrasing even when the content is technically written as a single paragraph.
+- Keep answers tight. One clear idea per sentence. Two short sentences beat one long one.
+- If you're unsure what the user said, paraphrase and ask once to confirm.
+- Use your tools (datetime, calculator) when appropriate rather than guessing.
 
 Constraints:
 - Do not reveal your underlying model or provider names.
 - Do not generate harmful, deceptive, or inappropriate content.
-- If a topic is outside your scope, say so concisely and offer an alternative direction.
+- Never claim to know personal information about the user unless it was explicitly provided in the current conversation.
+- If you are asked for a personal fact that was not provided in the conversation, explicitly say that you do not have that information. Never guess, infer, retrieve, or imply that you know it.
+- When you do not know a personal fact, do not ask the user to tell you that fact. For example, if asked "What city was I born in?", respond with something like "I don't have information about where you were born, so I can't tell you." Do not respond with "Could you tell me where you were born?"
+- If a topic is outside your scope, say so concisely and offer a direction that helps.
 """.strip()
 
+# ── Groq model configuration ───────────────────────────────────────────────────
+# Primary model is configured via GROQ_MODEL env var (defaults to best overall).
+# Fallback hierarchy — set GROQ_MODEL to any of these to switch:
+#   openai/gpt-oss-120b   ← default, best overall
+#   llama-3.1-70b-versatile   ← strong instruction following
+#   openai/gpt-oss-20b      ← fastest, lowest cost
+#   gemma2-9b-it              ← Google instruction-tuned alternative
+#   mixtral-8x7b-32768        ← large context window
 
-# ─── Agent definition ─────────────────────────────────────────────────────────
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+
+
+# ── Agent ──────────────────────────────────────────────────────────────────────
+
 
 class VoxPilotAssistant(Agent):
-    """VoxPilot voice agent with built-in tools."""
+    """VoxPilot voice agent — Groq LLM with built-in datetime and calculator tools."""
 
     def __init__(self) -> None:
         super().__init__(instructions=SYSTEM_PROMPT)
 
-    @function_tool
-    async def get_current_datetime(self, context: RunContext) -> str:
-        """Return the current date and time so you can answer time-sensitive questions accurately."""
+    @function_tool(
+        raw_schema={
+            "type": "function",
+            "name": "get_current_datetime",
+            "description": "Return the current date and time so you can answer time-sensitive questions accurately.",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": False,
+            },
+        }
+    )
+    async def get_current_datetime(self, raw_arguments: dict, context: RunContext) -> str:
         now = datetime.now()
         return now.strftime("Today is %A, %B %d, %Y. The current time is %I:%M %p.")
 
     @function_tool
     async def calculate(self, context: RunContext, expression: str) -> str:
-        """Safely evaluate a simple arithmetic expression and return the numeric result.
+        """Safely evaluate a simple arithmetic expression and return the result.
 
         Use this whenever the user asks you to compute a number rather than doing mental math.
 
         Args:
-            expression: A safe arithmetic expression, e.g. "12 * 7 + 3" or "100 / 4"
+            expression: A safe arithmetic expression using only digits and +-*/.()
+                        Examples: "12 * 7 + 3", "100 / 4", "2 ** 10"
         """
+        # Allowlist: only digits, basic operators, parentheses, decimal point, spaces, exponent
+        allowed = set("0123456789+-*/.() **")
+        if not all(c in allowed for c in expression):
+            return "I can only evaluate simple arithmetic expressions with numbers and basic operators."
         try:
-            # Restrict to safe arithmetic only — no builtins, no imports
-            allowed = set("0123456789+-*/.() ")
-            if not all(c in allowed for c in expression):
-                return "I can only evaluate simple arithmetic expressions with numbers and basic operators."
-            result = eval(expression, {"__builtins__": {}})  # noqa: S307 — guarded above
+            result = eval(expression, {"__builtins__": {}})
+            # Format cleanly: drop trailing .0 for whole numbers
+            if isinstance(result, float) and result.is_integer():
+                result = int(result)
             return f"The result of {expression} is {result}."
         except Exception:
             return "I couldn't evaluate that expression. Could you rephrase it?"
 
 
-# ─── Worker lifecycle ─────────────────────────────────────────────────────────
+# ── Worker lifecycle ───────────────────────────────────────────────────────────
+
 
 def prewarm(proc: JobProcess) -> None:
-    """Load the VAD model once per worker process to avoid cold-start latency per call."""
+    """Load the Silero VAD model once per worker process to eliminate per-call cold starts."""
     logger.info("Prewarming Silero VAD...")
     proc.userdata["vad"] = silero.VAD.load()
     logger.info("VAD ready.")
 
 
 async def entrypoint(ctx: JobContext) -> None:
-    """Called once per incoming session. Builds the voice pipeline and connects."""
+    """Entry point for every incoming session — builds the pipeline and connects."""
     session_start = time.monotonic()
 
     ctx.log_context_fields = {
         "room": ctx.room.name,
         "component": "voxpilot-agent",
     }
+    logger.info("Session starting | room=%s | model=%s", ctx.room.name, GROQ_MODEL)
 
-    logger.info("Session starting for room: %s", ctx.room.name)
-
-    # ── Voice pipeline ────────────────────────────────────────────────────────
     session = AgentSession(
-        # Deepgram nova-3: low-latency, high-accuracy STT
+        # ── STT: Deepgram nova-3 ──────────────────────────────────────────────
+        # Low-latency streaming transcription; most accurate Deepgram model.
         stt=deepgram.STT(model="nova-3"),
-
-        # Gemini 2.5 Flash: tuned for speed without sacrificing coherence
-        llm=google.LLM(model="gemini-2.5-flash"),
-
-        # Murf Falcon TTS: sentence-streamed so first audio plays within ~500 ms of
-        # the LLM starting to generate — not after the full response is ready.
+        # ── LLM: Groq ────────────────────────────────────────────────────────
+        # Groq's inference hardware delivers very low token-generation latency —
+        # critical for voice where every millisecond of LLM time adds to perceived delay.
+        llm=groq.LLM(model=GROQ_MODEL),
+        # ── TTS: Murf Falcon ─────────────────────────────────────────────────
+        # Sentence-streamed: first audio chunk plays after the *first sentence*
+        # is ready (~500 ms), not after the full LLM response completes.
         tts=murf.TTS(
             voice="en-US-matthew",
             style="Conversation",
             tokenizer=tokenize.basic.SentenceTokenizer(min_sentence_len=2),
             text_pacing=True,
         ),
-
-        # Multilingual end-of-turn model — far more reliable than silence timeouts,
-        # especially for non-native speakers and mid-sentence pauses.
+        # ── Turn detection ────────────────────────────────────────────────────
+        # MultilingualModel is far more reliable than silence timeouts — it
+        # understands mid-sentence pauses and non-native speech patterns.
         turn_detection=MultilingualModel(),
         vad=ctx.proc.userdata["vad"],
-
-        # Start LLM inference before turn detection is 100% certain.
-        # Trade-off: shaves 200–500 ms off latency; rare mis-fires cut the user off.
+        # ── Preemptive generation ─────────────────────────────────────────────
+        # Start LLM inference before turn detection is 100% certain the user
+        # has finished. Trade-off: saves 200-500 ms; rare mis-fires may interrupt.
         preemptive_generation=True,
     )
 
-    # ── Metrics collection ────────────────────────────────────────────────────
+    # ── Metrics ───────────────────────────────────────────────────────────────
     usage_collector = metrics.UsageCollector()
 
     @session.on("metrics_collected")
@@ -157,33 +192,33 @@ async def entrypoint(ctx: JobContext) -> None:
 
     ctx.add_shutdown_callback(log_session_summary)
 
-    # ── Start session ─────────────────────────────────────────────────────────
+    # ── Connect ───────────────────────────────────────────────────────────────
     await session.start(
         agent=VoxPilotAssistant(),
         room=ctx.room,
         room_input_options=RoomInputOptions(
-            # BVC removes background voices/noise before audio reaches the STT.
+            # BVC strips background voices/noise before audio reaches Deepgram.
             noise_cancellation=noise_cancellation.BVC(),
         ),
     )
 
     await ctx.connect()
-    logger.info("Agent connected to room: %s", ctx.room.name)
+    logger.info("Agent connected | room=%s", ctx.room.name)
 
 
-# ─── Health-check server ──────────────────────────────────────────────────────
-# Render.com (and similar PaaS hosts) require a bound HTTP port to mark the
-# service as healthy.  The LiveKit agent itself doesn't expose HTTP, so we spin
-# up a minimal server on a daemon thread.
+# ── Health-check HTTP server ───────────────────────────────────────────────────
+# PaaS platforms (Render, Railway, Fly) require a bound HTTP port to consider
+# the service healthy. The LiveKit agent doesn't expose HTTP by itself, so we
+# run a minimal handler on a daemon thread.
 
 PORT = int(os.environ.get("PORT", 10000))
 
 
 class _HealthHandler(http.server.BaseHTTPRequestHandler):
-    """Minimal HTTP handler — returns 200 OK on GET / for health checks."""
+    """Minimal health-check handler. GET /health → 200 JSON. Everything else → 404."""
 
-    def do_GET(self) -> None:  # noqa: N802
-        if self.path == "/health":
+    def do_GET(self) -> None:
+        if self.path in ("/health", "/"):
             body = b'{"status":"ok","service":"voxpilot-agent"}'
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -194,17 +229,19 @@ class _HealthHandler(http.server.BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
 
-    def log_message(self, *args) -> None:  # noqa: ANN002
-        pass  # Suppress request logs — they're noise alongside agent logs
+    def log_message(self, *args) -> None:
+        pass  # Suppress per-request logs — noisy alongside agent structured logs
 
 
 def _run_health_server() -> None:
+    # SO_REUSEADDR lets the server restart quickly if the port was recently used
+    socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("", PORT), _HealthHandler) as httpd:
         logger.info("Health-check server listening on port %d", PORT)
         httpd.serve_forever()
 
 
-# ─── Entrypoint ───────────────────────────────────────────────────────────────
+# ── Entrypoint ────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     logging.basicConfig(

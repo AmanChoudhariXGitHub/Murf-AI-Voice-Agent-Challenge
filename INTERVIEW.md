@@ -94,7 +94,7 @@ User speaks into mic
 [Turn Detector: MultilingualModel]  ← Decides if user has finished speaking
        │
        ▼
-[LLM: Gemini 2.5 Flash]  ← Generates text response
+[LLM: Groq GPT-OSS 120B]  ← Generates text response
        │ (with preemptive_generation=True → starts before end-of-turn confirmed)
        ▼
 [TTS: Murf Falcon]  ← Converts text to audio
@@ -143,7 +143,7 @@ Next.js API Route (/api/connection-details)
 | Package Manager | `uv` (Astral) | Fast Python dependency management |
 | Agent Framework | LiveKit Agents ~1.2 | Voice AI orchestration |
 | STT | Deepgram `nova-3` | Speech-to-text |
-| LLM | Google Gemini 2.5 Flash | Language model |
+| LLM | Google Groq GPT-OSS 120B | Language model |
 | TTS | Murf Falcon (`en-US-matthew`) | Text-to-speech |
 | VAD | Silero VAD | Voice Activity Detection |
 | Turn Detection | `MultilingualModel` | End-of-turn detection |
@@ -448,7 +448,7 @@ The Worker listens for job dispatches from LiveKit Cloud. When a new room needs 
 - **Model**: nova-3 — Deepgram's latest, highly accurate model
 - **Why Deepgram**: Low latency streaming transcription, good accuracy
 
-### LLM: Google Gemini 2.5 Flash
+### LLM: Google Groq GPT-OSS 120B
 
 - **Why Flash**: Optimized for speed over raw capability — critical for real-time voice
 - **Integration**: Via `livekit-plugins-google`
@@ -604,7 +604,7 @@ pnpm dev                                     # Terminal 3
 
 **Q: Walk me through how a voice conversation works end-to-end in this system.**
 
-A: User clicks Start Call → Next.js API generates LiveKit JWT → browser connects to LiveKit Server via WebRTC → LiveKit dispatches job to Python Worker → agent joins room → user speaks → Silero VAD detects voice → Deepgram STT transcribes → MultilingualModel decides end-of-turn → Gemini 2.5 Flash generates response → Murf Falcon TTS synthesizes audio sentence-by-sentence → audio streams back to user via LiveKit.
+A: User clicks Start Call → Next.js API generates LiveKit JWT → browser connects to LiveKit Server via WebRTC → LiveKit dispatches job to Python Worker → agent joins room → user speaks → Silero VAD detects voice → Deepgram STT transcribes → MultilingualModel decides end-of-turn → Groq GPT-OSS 120B generates response → Murf Falcon TTS synthesizes audio sentence-by-sentence → audio streams back to user via LiveKit.
 
 **Q: What is VAD and why is it needed?**
 

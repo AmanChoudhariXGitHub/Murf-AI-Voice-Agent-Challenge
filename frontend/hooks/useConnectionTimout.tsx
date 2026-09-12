@@ -19,8 +19,8 @@ export function useConnectionTimeout(timeout = 30_000) {
       if (!isAgentAvailable(agentState)) {
         const reason =
           agentState === 'connecting'
-            ? 'The agent didn't join in time. Check that the backend is running.'
-            : 'The agent connected but didn't finish starting up.';
+            ? "The agent didn't join in time. Check that the backend is running."
+            : "The agent connected but didn't finish starting up.";
 
         toastAlert({
           title: 'Connection timed out',

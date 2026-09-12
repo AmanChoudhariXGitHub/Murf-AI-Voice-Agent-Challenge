@@ -13,9 +13,22 @@ interface AppProps {
 export function App({ appConfig }: AppProps) {
   return (
     <SessionProvider appConfig={appConfig}>
-      <main className="grid h-svh grid-cols-1 place-content-center">
+      <main className="relative grid h-svh grid-cols-1 place-content-center">
         <ViewController />
+
+        <div className="absolute inset-x-0 bottom-4 text-center text-xs text-muted-foreground/60">
+          Built by{' '}
+          <a
+            href="https://github.com/amanchoudhari09"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-muted-foreground"
+          >
+            Aman Choudhari
+          </a>
+        </div>
       </main>
+
       <StartAudio label="Start Audio" />
       <RoomAudioRenderer />
       <Toaster />

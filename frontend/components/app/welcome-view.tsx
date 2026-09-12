@@ -53,7 +53,7 @@ function SoundwaveIllustration({ active }: { active: boolean }) {
 // ── Pipeline badge ────────────────────────────────────────────────────────────
 
 function PipelineBadge() {
-  const steps = ['Deepgram STT', 'Gemini 2.5 Flash', 'Murf Falcon TTS'];
+  const steps = ['Deepgram STT', 'Groq GPT-OSS 120B', 'Murf Falcon TTS'];
   return (
     <div className="flex items-center gap-1.5 flex-wrap justify-center">
       {steps.map((step, i) => (

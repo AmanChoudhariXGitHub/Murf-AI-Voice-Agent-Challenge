@@ -31,7 +31,7 @@ Browser (Next.js 15 + LiveKit JS SDK)
        ▼
   Python Agent Worker
   ├── Deepgram nova-3      (STT)
-  ├── Gemini 2.5 Flash     (LLM)
+  ├── Groq Llama 3.3 70B     (LLM)
   ├── Murf Falcon TTS      (TTS, sentence-streamed)
   ├── Silero VAD           (voice activity detection, prewarmed)
   ├── MultilingualModel    (end-of-turn detection)
@@ -44,7 +44,7 @@ The agent also exposes two tools the LLM can call during a conversation: **get_c
 
 ## Tech stack
 
-**Backend:** Python 3.12 · LiveKit Agents · Deepgram · Google Gemini · Murf Falcon · Silero VAD · Docker · pytest with LLM-as-judge evaluation
+**Backend:** Python 3.12 · LiveKit Agents · Deepgram · Groq · Murf Falcon · Silero VAD · Docker · pytest with LLM-as-judge evaluation
 
 **Frontend:** Next.js 15 (App Router) · TypeScript · LiveKit JS SDK · Tailwind CSS v4 · Radix UI · Motion
 
@@ -76,7 +76,7 @@ cd backend
 uv sync
 cp .env.example .env.local
 # Add: LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET,
-#      MURF_API_KEY, GOOGLE_API_KEY, DEEPGRAM_API_KEY
+#      MURF_API_KEY, GROQ_API_KEY, DEEPGRAM_API_KEY
 uv run python src/agent.py download-files
 
 # Frontend

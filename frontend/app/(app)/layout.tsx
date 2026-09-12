@@ -23,7 +23,7 @@ export default async function Layout({ children }: LayoutProps) {
           className="font-mono text-xs"
           style={{ color: 'var(--color-muted-foreground)' }}
         >
-          Deepgram · Gemini · Murf Falcon
+          Deepgram · Groq · Murf Falcon
         </span>
       </header>
 

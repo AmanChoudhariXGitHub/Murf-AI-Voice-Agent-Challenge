@@ -23,7 +23,7 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   companyName: 'VoxPilot',
   pageTitle: 'VoxPilot — Real-Time AI Voice Agent',
   pageDescription:
-    'Real-time, low-latency AI voice conversations in the browser. Deepgram STT → Gemini 2.5 Flash → Murf Falcon TTS, streamed over WebRTC.',
+    'Real-time, low-latency AI voice conversations in the browser. Deepgram STT → Groq GPT-OSS 120B → Murf Falcon TTS, streamed over WebRTC.',
 
   supportsChatInput: true,
   supportsVideoInput: false,
