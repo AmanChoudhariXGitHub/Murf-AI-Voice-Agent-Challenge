@@ -31,7 +31,7 @@ Browser (Next.js 15 + LiveKit JS SDK)
        ▼
   Python Agent Worker
   ├── Deepgram nova-3      (STT)
-  ├── Groq Llama 3.3 70B     (LLM)
+  ├── Groq GPT-OSS 120B     (LLM)
   ├── Murf Falcon TTS      (TTS, sentence-streamed)
   ├── Silero VAD           (voice activity detection, prewarmed)
   ├── MultilingualModel    (end-of-turn detection)
