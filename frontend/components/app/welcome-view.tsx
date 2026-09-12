@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { Button } from '@/components/livekit/button';
 
 // ── Animated soundwave illustration ──────────────────────────────────────────
