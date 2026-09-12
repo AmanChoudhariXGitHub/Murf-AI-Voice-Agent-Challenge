@@ -23,7 +23,7 @@ const IN_DEVELOPMENT = process.env.NODE_ENV !== 'production';
 const BOTTOM_MOTION = {
   variants: {
     visible: { opacity: 1, translateY: '0%' },
-    hidden:  { opacity: 0, translateY: '100%' },
+    hidden: { opacity: 0, translateY: '100%' },
   },
   initial: 'hidden',
   animate: 'visible',
@@ -105,10 +105,7 @@ export const SessionView = ({
       <TileLayout chatOpen={chatOpen} />
 
       {/* Control bar */}
-      <MotionBottom
-        {...BOTTOM_MOTION}
-        className="fixed inset-x-3 bottom-0 z-50 md:inset-x-12"
-      >
+      <MotionBottom {...BOTTOM_MOTION} className="fixed inset-x-3 bottom-0 z-50 md:inset-x-12">
         {appConfig.isPreConnectBufferEnabled && (
           <PreConnectMessage messages={messages} className="pb-4" />
         )}

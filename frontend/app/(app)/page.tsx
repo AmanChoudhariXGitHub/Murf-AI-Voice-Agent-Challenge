@@ -10,13 +10,13 @@ export default async function Page() {
     <>
       <App appConfig={appConfig} />
 
-      <div className="mt-10 text-center text-xs text-muted-foreground/60">
+      <div className="text-muted-foreground/60 mt-10 text-center text-xs">
         Built by{' '}
         <a
           href="https://github.com/amanchoudhari09"
           target="_blank"
           rel="noopener noreferrer"
-          className="transition-colors hover:text-muted-foreground"
+          className="hover:text-muted-foreground transition-colors"
         >
           Aman Choudhari
         </a>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Button } from '@/components/livekit/button';
 
 // ── Animated soundwave illustration ──────────────────────────────────────────
@@ -29,7 +29,13 @@ function SoundwaveIllustration({ active }: { active: boolean }) {
           animate={
             active
               ? {
-                  height: [bar.height * 0.4, bar.height, bar.height * 0.6, bar.height * 0.9, bar.height * 0.4],
+                  height: [
+                    bar.height * 0.4,
+                    bar.height,
+                    bar.height * 0.6,
+                    bar.height * 0.9,
+                    bar.height * 0.4,
+                  ],
                   opacity: [0.5, 1, 0.7, 1, 0.5],
                 }
               : { height: bar.height * 0.25, opacity: 0.3 }
@@ -55,7 +61,7 @@ function SoundwaveIllustration({ active }: { active: boolean }) {
 function PipelineBadge() {
   const steps = ['Deepgram STT', 'Groq GPT-OSS 120B', 'Murf Falcon TTS'];
   return (
-    <div className="flex items-center gap-1.5 flex-wrap justify-center">
+    <div className="flex flex-wrap items-center justify-center gap-1.5">
       {steps.map((step, i) => (
         <span key={step} className="flex items-center gap-1.5">
           <span
@@ -134,7 +140,6 @@ export const WelcomeView = ({
   return (
     <div ref={ref} className="w-full">
       <section className="flex flex-col items-center justify-center gap-8 px-6 text-center">
-
         {/* Waveform */}
         <div
           className="cursor-pointer select-none"
@@ -150,9 +155,9 @@ export const WelcomeView = ({
         </div>
 
         {/* Headline */}
-        <div className="space-y-3 max-w-sm">
+        <div className="max-w-sm space-y-3">
           <h1
-            className="text-3xl font-semibold tracking-tight leading-tight"
+            className="text-3xl leading-tight font-semibold tracking-tight"
             style={{ color: 'var(--color-foreground)' }}
           >
             VoxPilot
@@ -180,17 +185,13 @@ export const WelcomeView = ({
           >
             {startButtonText}
           </Button>
-          <p
-            className="text-xs"
-            style={{ color: 'var(--color-muted-foreground)' }}
-          >
+          <p className="text-xs" style={{ color: 'var(--color-muted-foreground)' }}>
             Microphone access required
           </p>
         </div>
 
         {/* Tech pipeline */}
         <PipelineBadge />
-
       </section>
     </div>
   );

@@ -31,9 +31,9 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/voxpilot-logo.svg',
-  accent: '#6366f1',        // indigo-500 — distinct from LiveKit blue, readable on both themes
+  accent: '#6366f1', // indigo-500 — distinct from LiveKit blue, readable on both themes
   logoDark: '/voxpilot-logo.svg',
-  accentDark: '#818cf8',    // indigo-400 — slightly lighter for dark backgrounds
+  accentDark: '#818cf8', // indigo-400 — slightly lighter for dark backgrounds
   startButtonText: 'Start conversation',
 
   sandboxId: undefined,

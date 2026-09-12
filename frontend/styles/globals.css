@@ -11,7 +11,7 @@
   --radius: 0.75rem;
 
   /* Surfaces */
-  --background: oklch(0.99 0.002 264);   /* near-white with a cool tint */
+  --background: oklch(0.99 0.002 264); /* near-white with a cool tint */
   --foreground: oklch(0.13 0.015 264);
 
   --card: oklch(0.99 0.002 264);
@@ -21,14 +21,14 @@
   --popover-foreground: oklch(0.13 0.015 264);
 
   /* Indigo primary */
-  --primary: oklch(0.55 0.22 264);        /* indigo-500 */
+  --primary: oklch(0.55 0.22 264); /* indigo-500 */
   --primary-foreground: oklch(0.99 0 0);
 
   --secondary: oklch(0.96 0.004 264);
   --secondary-foreground: oklch(0.25 0.015 264);
 
   --muted: oklch(0.96 0.004 264);
-  --muted-foreground: oklch(0.50 0.015 264);
+  --muted-foreground: oklch(0.5 0.015 264);
 
   --accent: oklch(0.94 0.01 264);
   --accent-foreground: oklch(0.25 0.015 264);
@@ -36,7 +36,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.91 0.005 264);
   --input: oklch(0.91 0.005 264);
-  --ring: oklch(0.55 0.22 264);          /* matches primary */
+  --ring: oklch(0.55 0.22 264); /* matches primary */
 
   /* Charts */
   --chart-1: oklch(0.55 0.22 264);
@@ -67,14 +67,14 @@
   --popover-foreground: oklch(0.97 0.003 264);
 
   /* Slightly lighter indigo for dark backgrounds */
-  --primary: oklch(0.65 0.20 264);       /* indigo-400 */
-  --primary-foreground: oklch(0.10 0.01 264);
+  --primary: oklch(0.65 0.2 264); /* indigo-400 */
+  --primary-foreground: oklch(0.1 0.01 264);
 
-  --secondary: oklch(0.20 0.012 264);
+  --secondary: oklch(0.2 0.012 264);
   --secondary-foreground: oklch(0.97 0.003 264);
 
-  --muted: oklch(0.20 0.012 264);
-  --muted-foreground: oklch(0.60 0.012 264);
+  --muted: oklch(0.2 0.012 264);
+  --muted-foreground: oklch(0.6 0.012 264);
 
   --accent: oklch(0.24 0.015 264);
   --accent-foreground: oklch(0.97 0.003 264);
@@ -82,30 +82,30 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.65 0.20 264);
+  --ring: oklch(0.65 0.2 264);
 
   /* Charts */
-  --chart-1: oklch(0.65 0.20 264);
+  --chart-1: oklch(0.65 0.2 264);
   --chart-2: oklch(0.65 0.15 200);
   --chart-3: oklch(0.65 0.18 300);
-  --chart-4: oklch(0.70 0.12 160);
-  --chart-5: oklch(0.60 0.2 30);
+  --chart-4: oklch(0.7 0.12 160);
+  --chart-5: oklch(0.6 0.2 30);
 
   /* Sidebar */
   --sidebar: oklch(0.16 0.012 264);
   --sidebar-foreground: oklch(0.97 0.003 264);
-  --sidebar-primary: oklch(0.65 0.20 264);
-  --sidebar-primary-foreground: oklch(0.10 0.01 264);
+  --sidebar-primary: oklch(0.65 0.2 264);
+  --sidebar-primary-foreground: oklch(0.1 0.01 264);
   --sidebar-accent: oklch(0.24 0.015 264);
   --sidebar-accent-foreground: oklch(0.97 0.003 264);
   --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.65 0.20 264);
+  --sidebar-ring: oklch(0.65 0.2 264);
 }
 
 @theme inline {
   --font-sans:
-    var(--font-public-sans), ui-sans-serif, system-ui, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    var(--font-public-sans), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-mono:
     var(--font-commit-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     'Liberation Mono', 'Courier New', monospace;
@@ -180,8 +180,12 @@
   }
 
   @keyframes text-shimmer {
-    0%   { background-position: 150% center; }
-    100% { background-position: -50% center; }
+    0% {
+      background-position: 150% center;
+    }
+    100% {
+      background-position: -50% center;
+    }
   }
 
   /* Respect reduced-motion preference */

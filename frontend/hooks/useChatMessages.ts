@@ -12,7 +12,7 @@ function transcriptionToChatMessage(textStream: TextStreamData, room: Room): Rec
   return {
     id: textStream.streamInfo.id,
     timestamp: textStream.streamInfo.timestamp,
-    type: "chatMessage" as const,
+    type: 'chatMessage' as const,
     message: textStream.text,
     from:
       textStream.participantInfo.identity === room.localParticipant.identity

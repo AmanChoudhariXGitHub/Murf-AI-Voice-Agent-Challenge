@@ -16,10 +16,7 @@ export function ShimmerText({
   ref,
 }: ShimmerTextProps & React.RefAttributes<HTMLSpanElement>) {
   return (
-    <span
-      ref={ref}
-      className={cn('animate-text-shimmer inline-block', className)}
-    >
+    <span ref={ref} className={cn('animate-text-shimmer inline-block', className)}>
       {children}
     </span>
   );

@@ -16,13 +16,13 @@ export function App({ appConfig }: AppProps) {
       <main className="relative grid h-svh grid-cols-1 place-content-center">
         <ViewController />
 
-        <div className="absolute inset-x-0 bottom-4 text-center text-xs text-muted-foreground/60">
+        <div className="text-muted-foreground/60 absolute inset-x-0 bottom-4 text-center text-xs">
           Built by{' '}
           <a
             href="https://github.com/amanchoudhari09"
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-muted-foreground"
+            className="hover:text-muted-foreground transition-colors"
           >
             Aman Choudhari
           </a>

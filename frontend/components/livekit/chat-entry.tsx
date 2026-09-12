@@ -40,7 +40,7 @@ export const ChatEntry = ({
         style={{ color: 'var(--color-muted-foreground)' }}
       >
         <strong className="font-medium">{displayName}</strong>
-        <span className="opacity-0 transition-opacity ease-linear group-hover:opacity-100 font-mono">
+        <span className="font-mono opacity-0 transition-opacity ease-linear group-hover:opacity-100">
           {hasBeenEdited && '(edited) '}
           {time.toLocaleTimeString(locale, { timeStyle: 'short' })}
         </span>
@@ -49,9 +49,7 @@ export const ChatEntry = ({
       <span
         className={cn(
           'max-w-4/5 rounded-2xl px-3 py-2 text-sm leading-relaxed',
-          messageOrigin === 'local'
-            ? 'ml-auto'
-            : 'mr-auto'
+          messageOrigin === 'local' ? 'ml-auto' : 'mr-auto'
         )}
         style={
           messageOrigin === 'local'
